@@ -1,0 +1,37 @@
+#cloud-config
+#
+# Cloud-init configuration for WordPress server provisioning.
+# Used as an alternative to Terraform provisioners for initial setup.
+#
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - software-properties-common
+  - certbot
+  - fail2ban
+  - ufw
+
+# Standardize PHP version to 8.4
+runcmd:
+  # Configure firewall
+  - ufw allow OpenSSH
+  - ufw allow 'Nginx Full'
+  - ufw --force enable
+
+  # Install Docker
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+  - echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null
+  - apt update
+  - apt install -y docker-ce docker-ce-cli containerd.io
+
+  # Install Docker Compose
+  - curl -L "https://github.com/docker/compose/releases/download/v2.18.1/docker-compose-linux-x86_64" -o /usr/local/bin/docker-compose
+  - chmod +x /usr/local/bin/docker-compose
+
+  # Create project directories
+  - mkdir -p /opt/wordpress/{nginx/conf.d,mysql,wordpress/production,wordpress/staging,ssl}

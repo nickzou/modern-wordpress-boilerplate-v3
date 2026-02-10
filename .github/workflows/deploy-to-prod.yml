@@ -1,0 +1,60 @@
+name: Deploy to Production
+
+# V3 fix: Trigger on push to main (V2 had inverted condition on PR close)
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install PHP dependencies (root)
+        run: composer install --no-dev --no-interaction --prefer-dist
+
+      - name: Install PHP dependencies (theme)
+        run: composer install --no-dev --no-interaction --prefer-dist
+        working-directory: web/wp-content/themes/base-theme
+
+      # V3: Single Vite build command replaces multi-tool pipeline
+      - name: Build production assets
+        run: npm run build
+
+      - name: Deploy via SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.AUTOMATOR_SSH_PRIVATE_KEY }}" > ~/.ssh/automator
+          chmod 600 ~/.ssh/automator
+          ssh-keyscan ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/automator
+          rsync -vzcr --rsync-path="sudo rsync" \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='.ddev' \
+            --exclude='infrastructure' \
+            --exclude='.vite' \
+            web/wp-content automator@${{ secrets.SSH_HOST }}:/opt/wordpress/wordpress/production
+          ssh automator@${{ secrets.SSH_HOST }} "sudo chown -R www-data:www-data /opt/wordpress/wordpress/production"

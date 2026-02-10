@@ -1,0 +1,82 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build output (theme)
+web/wp-content/themes/base-theme/css/
+web/wp-content/themes/base-theme/js/
+web/wp-content/themes/base-theme/blocks/
+web/wp-content/themes/base-theme/.vite/
+
+# Theme vendor (managed by composer)
+web/wp-content/themes/base-theme/vendor/
+
+# WordPress core (managed by DDEV)
+web/wp-admin/
+web/wp-includes/
+web/wp-*.php
+web/index.php
+web/xmlrpc.php
+web/license.txt
+web/readme.html
+
+# Composer-managed plugins
+web/wp-content/plugins/*
+!web/wp-content/plugins/.gitkeep
+
+# Uploads
+web/wp-content/uploads/*
+!web/wp-content/uploads/.gitkeep
+
+# Environment
+.env
+.env.local
+
+# DDEV managed
+.ddev/.gitignore
+.ddev/db_snapshots/
+.ddev/.ddev-docker-compose-*
+.ddev/docker-compose.*.yaml
+.ddev/.homeadditions/
+.ddev/.sso-config*
+.ddev/sequelpro.spf
+.ddev/import-db/
+.ddev/import-files/
+.ddev/.webimageBuild/
+
+# Terraform
+infrastructure/.terraform/
+infrastructure/*.tfstate
+infrastructure/*.tfstate.backup
+infrastructure/*.tfvars
+infrastructure/.terraform.lock.hcl
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Vite
+*.local
+
+# TypeScript
+*.tsbuildinfo
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Hot file (Vite dev server indicator)
+web/wp-content/themes/base-theme/hot
+
+# Playwright
+e2e/test-results/
+playwright-report/
+blob-report/

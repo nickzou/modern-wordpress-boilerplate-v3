@@ -1,0 +1,12 @@
+{
+  "name": "base-theme/theme",
+  "description": "Base theme dependencies",
+  "type": "wordpress-theme",
+  "require": {
+    "php": ">=8.4",
+    "eftec/bladeone": "^4.16"
+  },
+  "config": {
+    "optimize-autoloader": true
+  }
+}

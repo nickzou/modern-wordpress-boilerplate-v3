@@ -1,0 +1,21 @@
+name: wp-boilerplate-v3
+type: wordpress
+docroot: web
+php_version: "8.4"
+webserver_type: nginx-fpm
+database:
+  type: mariadb
+  version: "10.11"
+composer_version: "2"
+nodejs_version: "24"
+
+web_extra_exposed_ports:
+  - name: vite
+    container_port: 5173
+    http_port: 5172
+    https_port: 5173
+
+hooks:
+  post-start:
+    - exec: composer install --no-interaction
+    - exec-host: npm install

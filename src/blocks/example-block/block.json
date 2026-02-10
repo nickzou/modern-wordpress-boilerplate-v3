@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "theme/example-block",
+  "version": "1.0.0",
+  "title": "Example Block",
+  "category": "theme-blocks",
+  "description": "An example custom block to verify the build pipeline.",
+  "supports": { "html": false },
+  "textdomain": "base-theme",
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php",
+  "style": "file:./style-index.css"
+}

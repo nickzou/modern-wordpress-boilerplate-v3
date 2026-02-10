@@ -1,0 +1,10 @@
+@import "tailwindcss" prefix(tw);
+@source "../../src/blocks/**/*.tsx";
+@source "../../src/components/**/*.tsx";
+
+@theme {
+  --color-primary: #1a1a2e;
+  --color-secondary: #16213e;
+  --color-accent: #0f3460;
+  --font-sans: "Inter", sans-serif;
+}

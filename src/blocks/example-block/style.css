@@ -1,0 +1,8 @@
+/**
+ * Example block frontend styles.
+ * Only loaded on pages where this block is used.
+ */
+
+.wp-block-theme-example-block {
+  transition: box-shadow 0.2s ease;
+}
