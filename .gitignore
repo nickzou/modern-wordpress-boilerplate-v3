@@ -11,6 +11,9 @@ web/wp-content/themes/base-theme/.vite/
 # Theme vendor (managed by composer)
 web/wp-content/themes/base-theme/vendor/
 
+# BladeOne cache
+web/wp-content/themes/base-theme/cache/
+
 # WordPress core (downloaded via `ddev wp core download`)
 web/*
 !web/wp-content/

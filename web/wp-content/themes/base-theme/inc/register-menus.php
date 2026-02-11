@@ -3,6 +3,8 @@
  * Register navigation menus.
  */
 
-register_nav_menus([
-    'primary-navigation' => __('Primary Navigation', 'base-theme'),
-]);
+add_action('after_setup_theme', function () {
+    register_nav_menus([
+        'primary-navigation' => __('Primary Navigation', 'base-theme'),
+    ]);
+});
