@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "create:block": "bash scripts/theme/create-block.sh",
+    "setup": "bash scripts/setup/setup-project.sh",
     "env:start": "ddev start",
     "env:stop": "ddev stop",
     "test": "vitest run",

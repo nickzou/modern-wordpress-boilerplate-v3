@@ -11,22 +11,26 @@ web/wp-content/themes/base-theme/.vite/
 # Theme vendor (managed by composer)
 web/wp-content/themes/base-theme/vendor/
 
-# WordPress core (managed by DDEV)
-web/wp-admin/
-web/wp-includes/
-web/wp-*.php
-web/index.php
-web/xmlrpc.php
-web/license.txt
-web/readme.html
+# WordPress core (downloaded via `ddev wp core download`)
+web/*
+!web/wp-content/
 
-# Composer-managed plugins
+# wp-content: ignore everything except our theme, mu-plugins, and .gitkeeps
+web/wp-content/*
+!web/wp-content/themes/
+!web/wp-content/mu-plugins/
+!web/wp-content/plugins/
+!web/wp-content/uploads/
+
 web/wp-content/plugins/*
 !web/wp-content/plugins/.gitkeep
 
-# Uploads
 web/wp-content/uploads/*
 !web/wp-content/uploads/.gitkeep
+
+# Only track our theme, not WP default themes
+web/wp-content/themes/*
+!web/wp-content/themes/base-theme/
 
 # Environment
 .env
