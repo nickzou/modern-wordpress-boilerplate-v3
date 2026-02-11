@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'node:path';
 import { writeFileSync, unlinkSync } from 'node:fs';
 
-const themeDir = 'web/wp-content/themes/base-theme';
+const themeDir = 'web/wp-content/themes/testtheme';
 
 export default defineConfig({
 	plugins: [
@@ -18,7 +18,7 @@ export default defineConfig({
 					const address = server.httpServer?.address();
 					const protocol = server.config.server.https ? 'https' : 'http';
 					const host = typeof address === 'object' && address ? address.address : 'localhost';
-					const port = typeof address === 'object' && address ? address.port : 5173;
+					const port = typeof address === 'object' && address ? address.port : 5174;
 
 					// Use DDEV URL if available, otherwise localhost
 					const origin = process.env.DDEV_PRIMARY_URL
@@ -58,10 +58,11 @@ export default defineConfig({
 	},
 	server: {
 		host: '0.0.0.0',
-		port: 5173,
+		port: 5174,
 		strictPort: true,
+		cors: true,
 		origin: process.env.DDEV_PRIMARY_URL
-			? `${process.env.DDEV_PRIMARY_URL}:5173`
-			: 'http://localhost:5173',
+			? `${process.env.DDEV_PRIMARY_URL}:5174`
+			: 'http://localhost:5174',
 	},
 });
