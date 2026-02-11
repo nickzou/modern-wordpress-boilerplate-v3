@@ -40,8 +40,12 @@ install_docker() {
 	echo "  Docker is required but has multiple providers. Please install one:"
 	echo ""
 	echo "    Docker Desktop:  https://www.docker.com/products/docker-desktop/"
-	echo "    OrbStack (mac):  brew install orbstack"
-	echo "    Colima (mac):    brew install colima && colima start"
+	if [[ "$OSTYPE" == darwin* ]]; then
+		echo "    OrbStack:        brew install orbstack"
+		echo "    Colima:          brew install colima && colima start"
+	else
+		echo "    Docker Engine:   https://docs.docker.com/engine/install/"
+	fi
 	echo ""
 	read -rp "  Have you installed Docker? (y/n): " answer
 	if [[ "$answer" != "y" ]]; then
@@ -66,16 +70,19 @@ install_ddev() {
 		return 0
 	fi
 
-	info "DDEV is not installed. Installing via Homebrew..."
+	info "DDEV is not installed. Installing..."
 
-	if ! command -v brew &>/dev/null; then
-		fail "Homebrew is required to install DDEV."
-		echo "  Install Homebrew: https://brew.sh"
-		echo "  Or install DDEV manually: https://ddev.readthedocs.io/en/stable/users/install/"
+	if command -v brew &>/dev/null; then
+		brew install ddev/ddev/ddev
+	else
+		curl -fsSL https://raw.githubusercontent.com/ddev/ddev/master/scripts/install_ddev.sh | bash
+	fi
+
+	if ! command -v ddev &>/dev/null; then
+		fail "DDEV installation failed. Install manually: https://ddev.readthedocs.io/en/stable/users/install/"
 		exit 1
 	fi
 
-	brew install ddev/ddev/ddev
 	ok "DDEV installed: $(ddev --version | head -1)"
 }
 
@@ -124,8 +131,12 @@ install_node() {
 	warn "No Node.js version manager found."
 	echo ""
 	echo "  Options:"
-	echo "    nvm:  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash"
-	echo "    fnm:  brew install fnm"
+	echo "    nvm:    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash"
+	if command -v brew &>/dev/null; then
+		echo "    fnm:    brew install fnm"
+	else
+		echo "    fnm:    curl -fsSL https://fnm.vercel.app/install | bash"
+	fi
 	echo "    Direct: https://nodejs.org/"
 	echo ""
 	read -rp "  Install nvm now? (y/n): " answer
