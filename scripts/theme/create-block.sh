@@ -46,7 +46,7 @@ if [ -z "$TITLE" ]; then
 fi
 
 # Pascal case for component name
-COMPONENT_NAME=$(echo "$BLOCK_NAME" | sed -r 's/(^|-)(\w)/\U\2/g')
+COMPONENT_NAME=$(echo "$BLOCK_NAME" | awk -F- '{for(i=1;i<=NF;i++) printf "%s", toupper(substr($i,1,1)) substr($i,2)}')
 
 BLOCK_DIR="src/blocks/$BLOCK_NAME"
 
@@ -55,6 +55,15 @@ if [ -d "$BLOCK_DIR" ]; then
     echo "Error: Block '$BLOCK_NAME' already exists at $BLOCK_DIR"
     exit 1
 fi
+
+# Portable in-place sed (macOS requires -i '', GNU sed requires -i)
+sedi() {
+	if [[ "$OSTYPE" == darwin* ]]; then
+		sed -i '' "$@"
+	else
+		sed -i "$@"
+	fi
+}
 
 mkdir -p "$BLOCK_DIR"
 
@@ -120,7 +129,7 @@ cat > "$BLOCK_DIR/render.php" << 'PHPEOF'
 PHPEOF
 
 # Replace placeholder in render.php
-sed -i '' "s/BLOCK_TITLE_PLACEHOLDER/$TITLE/g" "$BLOCK_DIR/render.php"
+sedi "s/BLOCK_TITLE_PLACEHOLDER/$TITLE/g" "$BLOCK_DIR/render.php"
 
 # style.css
 cat > "$BLOCK_DIR/style.css" << EOF

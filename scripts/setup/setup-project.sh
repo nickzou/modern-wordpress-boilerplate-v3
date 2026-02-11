@@ -29,6 +29,15 @@ ok() { echo -e "${GREEN}[OK]${NC} $1"; }
 warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
 fail() { echo -e "${RED}[ERROR]${NC} $1"; exit 1; }
 
+# Portable in-place sed (macOS requires -i '', GNU sed requires -i)
+sedi() {
+	if [[ "$OSTYPE" == darwin* ]]; then
+		sedi "$@"
+	else
+		sed -i "$@"
+	fi
+}
+
 step() {
 	echo ""
 	echo -e "${BOLD}→ $1${NC}"
@@ -81,56 +90,56 @@ configure_project() {
 	step "Renaming project..."
 
 	# --- DDEV config ---
-	sed -i '' "s/wp-boilerplate-v3/${PROJECT_NAME}/g" .ddev/config.yaml
+	sedi "s/wp-boilerplate-v3/${PROJECT_NAME}/g" .ddev/config.yaml
 
 	# --- package.json ---
-	sed -i '' "s/modern-wp-boilerplate-v3/${PROJECT_NAME}/g" package.json
+	sedi "s/modern-wp-boilerplate-v3/${PROJECT_NAME}/g" package.json
 
 	# --- Playwright config ---
-	sed -i '' "s/wp-boilerplate-v3/${PROJECT_NAME}/g" playwright.config.ts
+	sedi "s/wp-boilerplate-v3/${PROJECT_NAME}/g" playwright.config.ts
 
 	# --- Setup scripts ---
-	sed -i '' "s/wp-boilerplate-v3/${PROJECT_NAME}/g" scripts/setup/setup-project.sh
-	sed -i '' "s/wp-boilerplate-v3/${PROJECT_NAME}/g" scripts/sync/sync-from-prod.sh
+	sedi "s/wp-boilerplate-v3/${PROJECT_NAME}/g" scripts/setup/setup-project.sh
+	sedi "s/wp-boilerplate-v3/${PROJECT_NAME}/g" scripts/sync/sync-from-prod.sh
 
 	# --- Vite configs ---
-	sed -i '' "s|themes/base-theme|themes/${THEME_NAME}|g" vite.config.ts
-	sed -i '' "s|themes/base-theme|themes/${THEME_NAME}|g" vite.blocks.config.ts
+	sedi "s|themes/base-theme|themes/${THEME_NAME}|g" vite.config.ts
+	sedi "s|themes/base-theme|themes/${THEME_NAME}|g" vite.blocks.config.ts
 
 	# --- CSS source paths ---
-	sed -i '' "s|themes/base-theme|themes/${THEME_NAME}|g" src/css/frontend.css
-	sed -i '' "s|themes/base-theme|themes/${THEME_NAME}|g" src/css/admin.css
+	sedi "s|themes/base-theme|themes/${THEME_NAME}|g" src/css/frontend.css
+	sedi "s|themes/base-theme|themes/${THEME_NAME}|g" src/css/admin.css
 
 	# --- Block text domains ---
-	find src/blocks -name 'block.json' -exec sed -i '' "s/base-theme/${THEME_NAME}/g" {} +
+	while IFS= read -r -d '' f; do sedi "s/base-theme/${THEME_NAME}/g" "$f"; done < <(find src/blocks -name 'block.json' -print0)
 
 	# --- CI/CD workflows ---
-	sed -i '' "s|themes/base-theme|themes/${THEME_NAME}|g" .github/workflows/deploy-to-prod.yml
-	sed -i '' "s|themes/base-theme|themes/${THEME_NAME}|g" .github/workflows/preview-deploy.yml
+	sedi "s|themes/base-theme|themes/${THEME_NAME}|g" .github/workflows/deploy-to-prod.yml
+	sedi "s|themes/base-theme|themes/${THEME_NAME}|g" .github/workflows/preview-deploy.yml
 
 	# --- Verify tools script ---
-	sed -i '' "s|themes/base-theme|themes/${THEME_NAME}|g" scripts/setup/verify-tools.sh
+	sedi "s|themes/base-theme|themes/${THEME_NAME}|g" scripts/setup/verify-tools.sh
 
 	# --- Block scaffold script ---
-	sed -i '' "s/base-theme/${THEME_NAME}/g" scripts/theme/create-block.sh
+	sedi "s/base-theme/${THEME_NAME}/g" scripts/theme/create-block.sh
 
 	# --- .gitignore ---
-	sed -i '' "s|themes/base-theme|themes/${THEME_NAME}|g" .gitignore
+	sedi "s|themes/base-theme|themes/${THEME_NAME}|g" .gitignore
 
 	# --- .prettierignore ---
-	sed -i '' "s|themes/base-theme|themes/${THEME_NAME}|g" .prettierignore
+	sedi "s|themes/base-theme|themes/${THEME_NAME}|g" .prettierignore
 
 	# --- README ---
-	sed -i '' "s|base-theme|${THEME_NAME}|g" README.md
+	sedi "s|base-theme|${THEME_NAME}|g" README.md
 
 	# --- Theme files ---
 	THEME_DIR="web/wp-content/themes/base-theme"
-	sed -i '' "s/Theme Name: Base Theme/Theme Name: ${THEME_DISPLAY}/" "${THEME_DIR}/style.css"
-	sed -i '' "s/base-theme/${THEME_NAME}/g" "${THEME_DIR}/style.css"
-	sed -i '' "s/base-theme/${THEME_NAME}/g" "${THEME_DIR}/functions.php"
-	sed -i '' "s/base-theme/${THEME_NAME}/g" "${THEME_DIR}/composer.json"
-	sed -i '' "s/base-theme/${THEME_NAME}/g" "${THEME_DIR}/inc/register-menus.php"
-	find "${THEME_DIR}/blocks" -name 'block.json' -exec sed -i '' "s/base-theme/${THEME_NAME}/g" {} + 2>/dev/null || true
+	sedi "s/Theme Name: Base Theme/Theme Name: ${THEME_DISPLAY}/" "${THEME_DIR}/style.css"
+	sedi "s/base-theme/${THEME_NAME}/g" "${THEME_DIR}/style.css"
+	sedi "s/base-theme/${THEME_NAME}/g" "${THEME_DIR}/functions.php"
+	sedi "s/base-theme/${THEME_NAME}/g" "${THEME_DIR}/composer.json"
+	sedi "s/base-theme/${THEME_NAME}/g" "${THEME_DIR}/inc/register-menus.php"
+	while IFS= read -r -d '' f; do sedi "s/base-theme/${THEME_NAME}/g" "$f"; done < <(find "${THEME_DIR}/blocks" -name 'block.json' -print0 2>/dev/null) || true
 
 	# --- Rename theme directory ---
 	if [ "$THEME_NAME" != "base-theme" ]; then
