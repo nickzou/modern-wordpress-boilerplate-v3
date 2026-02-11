@@ -40,6 +40,7 @@ web/wp-content/themes/*
 .env.local
 
 # DDEV managed
+.ddev/traefik/
 .ddev/.gitignore
 .ddev/db_snapshots/
 .ddev/.ddev-docker-compose-*
