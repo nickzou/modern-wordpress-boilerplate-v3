@@ -1,0 +1,17 @@
+includes:
+  - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+  level: 6
+  paths:
+    - web/wp-content/themes/base-theme
+
+  excludePaths:
+    - web/wp-content/themes/base-theme/vendor
+    - web/wp-content/themes/base-theme/views
+
+  scanDirectories:
+    - web/wp-content/themes/base-theme/vendor/eftec/bladeone/lib
+
+  bootstrapFiles:
+    - web/wp-content/themes/base-theme/vendor/autoload.php

@@ -1,0 +1,11 @@
+node_modules
+vendor
+web/wp-content/themes/base-theme/blocks
+web/wp-content/themes/base-theme/css
+web/wp-content/themes/base-theme/js
+web/wp-content/themes/base-theme/.vite
+web/wp-content/themes/base-theme/vendor
+web/wp-content/plugins
+web/wp-admin
+web/wp-includes
+infrastructure/.terraform
