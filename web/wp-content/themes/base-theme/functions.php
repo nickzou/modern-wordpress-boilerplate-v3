@@ -16,12 +16,11 @@ if (file_exists(__DIR__ . '/vendor/autoload.php')) {
     require_once __DIR__ . '/vendor/autoload.php';
 }
 
-// Auto-include all PHP files in inc/
-foreach (glob(__DIR__ . '/inc/*.php') as $file) {
-    require_once $file;
-}
-
-// Auto-include subdirectories
-foreach (glob(__DIR__ . '/inc/**/*.php') as $file) {
-    require_once $file;
+// Auto-include all PHP files in inc/ (recursive)
+$incDir = new RecursiveDirectoryIterator(__DIR__ . '/inc', RecursiveDirectoryIterator::SKIP_DOTS);
+$incFiles = new RecursiveIteratorIterator($incDir);
+foreach ($incFiles as $file) {
+    if ($file->getExtension() === 'php') {
+        require_once $file->getPathname();
+    }
 }
