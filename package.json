@@ -30,7 +30,7 @@
     "alpinejs": "^3.14.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.0",
+    "@biomejs/biome": "^2.4.4",
     "@tailwindcss/vite": "^4.0.0",
     "@types/alpinejs": "^3.13.0",
     "@vitejs/plugin-react": "^4.3.0",
