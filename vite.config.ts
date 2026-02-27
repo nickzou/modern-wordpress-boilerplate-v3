@@ -1,13 +1,30 @@
 import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'node:path';
-import { writeFileSync, unlinkSync } from 'node:fs';
+import { writeFileSync, unlinkSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const themeDir = 'web/wp-content/themes/testtheme';
 
 export default defineConfig({
 	plugins: [
 		tailwindcss(),
+		{
+			// Clean old hashed build artifacts before each build
+			name: 'vite-plugin-clean-build',
+			apply: 'build',
+			buildStart() {
+				for (const dir of ['css', 'js']) {
+					const fullDir = resolve(themeDir, dir);
+					if (!existsSync(fullDir)) continue;
+					for (const file of readdirSync(fullDir)) {
+						// Only remove files with a hash pattern (name-XXXXXXXX.ext)
+						if (/-[a-zA-Z0-9_-]{8,}\.\w+$/.test(file)) {
+							unlinkSync(resolve(fullDir, file));
+						}
+					}
+				}
+			},
+		},
 		{
 			// Write a "hot" file when dev server starts, remove on close
 			name: 'vite-plugin-wp-hot-file',
@@ -37,6 +54,34 @@ export default defineConfig({
 				});
 			},
 		},
+		{
+			// Rewrite absolute font URLs in built CSS to be relative
+			name: 'vite-plugin-relative-font-urls',
+			apply: 'build',
+			enforce: 'post',
+			closeBundle() {
+				const cssDir = resolve(themeDir, 'css');
+				if (!existsSync(cssDir)) return;
+				const cssFiles = readdirSync(cssDir)
+					.filter((f) => f.endsWith('.css'))
+					.map((f) => resolve(cssDir, f));
+				for (const cssFile of cssFiles) {
+					try {
+						let content = readFileSync(cssFile, 'utf-8');
+						// Rewrite url(/fonts/...) to url(../fonts/...)
+						const updated = content.replace(
+							/url\(\/fonts\//g,
+							'url(../fonts/',
+						);
+						if (updated !== content) {
+							writeFileSync(cssFile, updated);
+						}
+					} catch {
+						// File may not exist
+					}
+				}
+			},
+		},
 	],
 	build: {
 		outDir: themeDir,
@@ -50,9 +95,14 @@ export default defineConfig({
 				'css/custom': 'src/css/custom/styles.css',
 			},
 			output: {
-				entryFileNames: '[name].js',
+				entryFileNames: '[name]-[hash].js',
 				chunkFileNames: 'js/chunks/[name]-[hash].js',
-				assetFileNames: '[name][extname]',
+				assetFileNames: (assetInfo) => {
+					if (assetInfo.names?.[0]?.match(/\.(?:woff2?|ttf|otf|eot)$/)) {
+						return 'fonts/[name][extname]';
+					}
+					return '[name]-[hash][extname]';
+				},
 			},
 		},
 	},
