@@ -50,11 +50,13 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
           eval "$(ssh-agent -s)"
           ssh-add ~/.ssh/automator
+          # Clean old hashed build artifacts before deploying new ones
+          ssh automator@${{ secrets.SSH_HOST }} "sudo rm -f /opt/wordpress/wordpress/production/wp-content/themes/base-theme/css/*-*.css /opt/wordpress/wordpress/production/wp-content/themes/base-theme/js/*-*.js"
           rsync -vzcr --rsync-path="sudo rsync" \
             --exclude='.git' \
             --exclude='node_modules' \
             --exclude='.ddev' \
             --exclude='infrastructure' \
-            --exclude='.vite' \
+            --exclude='.vite/deps' \
             web/wp-content automator@${{ secrets.SSH_HOST }}:/opt/wordpress/wordpress/production
           ssh automator@${{ secrets.SSH_HOST }} "sudo chown -R www-data:www-data /opt/wordpress/wordpress/production"

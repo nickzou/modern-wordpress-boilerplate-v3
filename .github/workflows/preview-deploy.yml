@@ -54,12 +54,16 @@ jobs:
           # Create feature branch environment if it doesn't exist
           ssh automator@${{ secrets.SSH_HOST }} "sudo bash /opt/wordpress/create-env.sh ${{ steps.branch.outputs.name }} || true"
 
+          # Clean old hashed build artifacts before deploying new ones
+          ssh automator@${{ secrets.SSH_HOST }} "sudo rm -f /opt/wordpress-${{ steps.branch.outputs.name }}/wordpress/wp-content/themes/base-theme/css/*-*.css /opt/wordpress-${{ steps.branch.outputs.name }}/wordpress/wp-content/themes/base-theme/js/*-*.js 2>/dev/null || true"
+
           # Deploy code
           rsync -vzcr --rsync-path="sudo rsync" \
             --exclude='.git' \
             --exclude='node_modules' \
             --exclude='.ddev' \
             --exclude='infrastructure' \
+            --exclude='.vite/deps' \
             web/wp-content automator@${{ secrets.SSH_HOST }}:/opt/wordpress-${{ steps.branch.outputs.name }}/wordpress
           ssh automator@${{ secrets.SSH_HOST }} "sudo chown -R www-data:www-data /opt/wordpress-${{ steps.branch.outputs.name }}/wordpress"
 
