@@ -9,7 +9,7 @@
     }
   ],
   "require": {
-    "wpackagist-plugin/wordpress-seo": "^24.0",
+    "wpackagist-plugin/wordpress-seo": "^27.5",
     "wpackagist-plugin/safe-svg": "^2.0",
     "wpackagist-plugin/redis-cache": "^2.0"
   },
